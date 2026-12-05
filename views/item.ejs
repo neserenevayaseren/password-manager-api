@@ -1,0 +1,52 @@
+<%- include('partials/header') %>
+
+<div data-item-id="<%= item.id %>">
+  <h1>Детали пароля</h1>
+
+  <div class="detail-card">
+    <p>
+      <strong>Название</strong>
+      <span class="item-title" id="f-title"><%= item.title %></span>
+    </p>
+    <p>
+      <strong>Логин</strong>
+      <span class="item-username" id="f-username"><%= item.username %></span>
+    </p>
+    <p>
+      <strong>Категория</strong>
+      <span class="item-category" id="f-category"><%= item.category_name ? item.category_name : 'Без категории' %></span>
+    </p>
+    <p>
+      <strong>Пароль</strong>
+      <code id="f-password"><%= item.password %></code>
+    </p>
+    <p id="row-url" <%= item.url ? '' : 'hidden' %>>
+      <strong>Ссылка</strong>
+      <span><a id="f-url" href="<%= item.url || '#' %>" target="_blank" rel="noopener noreferrer"><%= item.url || '' %></a></span>
+    </p>
+    <p id="row-notes" <%= item.notes ? '' : 'hidden' %>>
+      <strong>Заметки</strong>
+      <span class="item-notes" id="f-notes"><%= item.notes || '' %></span>
+    </p>
+    <p>
+      <strong>Дата создания</strong>
+      <span id="f-created"><%= new Date(item.created_at).toLocaleString('ru-RU') %></span>
+    </p>
+  </div>
+
+  <div class="actions">
+    <a href="/item/<%= item.id %>/edit" class="btn-edit">Редактировать</a>
+    <form action="/item/<%= item.id %>/delete" method="POST" class="inline-form"
+          data-confirm-title="Удалить запись?"
+          data-confirm-ok="Удалить"
+          data-confirm="Запись «<%= item.title %>» будет удалена безвозвратно. Это действие нельзя отменить.">
+      <button type="submit" class="btn-danger">Удалить</button>
+    </form>
+  </div>
+
+  <a href="/" class="back-link">Вернуться к списку</a>
+</div>
+
+<%- include('partials/confirm-modal') %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,59 @@
+<!-- Всплывающее окно подтверждения. Любая форма с атрибутом data-confirm
+     перед отправкой показывает это окно (вместо стандартного confirm браузера).
+     Необязательные атрибуты формы: data-confirm-title, data-confirm-ok. -->
+<div class="modal-overlay" id="confirm-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-icon">🗑️</div>
+        <h3 id="confirm-title">Подтвердите действие</h3>
+        <p id="confirm-text"></p>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn modal-btn-cancel" id="confirm-cancel">Отмена</button>
+            <button type="button" class="modal-btn modal-btn-danger" id="confirm-ok">Удалить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const overlay = document.getElementById('confirm-modal');
+        const titleEl = document.getElementById('confirm-title');
+        const textEl = document.getElementById('confirm-text');
+        const okBtn = document.getElementById('confirm-ok');
+        const cancelBtn = document.getElementById('confirm-cancel');
+        let pendingForm = null;
+
+        function openModal(form) {
+            pendingForm = form;
+            titleEl.textContent = form.dataset.confirmTitle || 'Подтвердите действие';
+            textEl.textContent = form.dataset.confirm || 'Вы уверены?';
+            okBtn.textContent = form.dataset.confirmOk || 'Подтвердить';
+            overlay.classList.add('open');
+            overlay.setAttribute('aria-hidden', 'false');
+            cancelBtn.focus();
+        }
+
+        function closeModal() {
+            overlay.classList.remove('open');
+            overlay.setAttribute('aria-hidden', 'true');
+            pendingForm = null;
+        }
+
+        // перехватываем отправку форм с data-confirm
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (form && form.dataset && form.dataset.confirm) {
+                e.preventDefault();
+                openModal(form);
+            }
+        });
+
+        okBtn.addEventListener('click', function () {
+            const form = pendingForm;
+            closeModal();
+            if (form) form.submit();   // submit() не вызывает событие submit повторно
+        });
+        cancelBtn.addEventListener('click', closeModal);
+        overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    })();
+</script>

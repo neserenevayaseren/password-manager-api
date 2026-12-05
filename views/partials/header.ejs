@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Менеджер паролей</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css?v=8" />
+  </head>
+  <% const loggedIn = (typeof user !== 'undefined' && user && user.id); %>
+  <body<%- loggedIn ? ' data-auth="1"' : '' %>>
+    <% const p = (typeof currentPath !== 'undefined' && currentPath) || ''; %>
+    <% const inCatalog = p === '/' || p.startsWith('/add') || p.startsWith('/item') || p.startsWith('/categories'); %>
+    <%# То же меню, что в React-клиенте (client/src/components/Layout.jsx): одинаковые пункты и вид на всех страницах %>
+    <nav class="navbar">
+      <a href="/app/" class="brand">🔐 Менеджер паролей</a>
+      <a href="/app/" class="nav-link">Главная</a>
+      <a href="/app/catalog" class="nav-link<%= inCatalog ? ' active' : '' %>">Каталог</a>
+      <a href="/app/dashboard" class="nav-link<%= p.startsWith('/profile') ? ' active' : '' %>">Кабинет</a>
+      <a href="/app/about" class="nav-link">О проекте</a>
+      <span class="spacer"></span>
+      <% if (loggedIn) { %>
+        <span class="user-badge"><%= user.name %></span>
+        <form action="/logout" method="POST" class="logout-form">
+          <button type="submit" class="btn-logout">Выйти</button>
+        </form>
+      <% } else { %>
+        <a href="/login" class="nav-link<%= p.startsWith('/login') ? ' active' : '' %>">Войти</a>
+      <% } %>
+    </nav>
+    <main>
+      <% if (typeof flash !== 'undefined' && flash) { %>
+        <div class="flash flash-<%= flash.type || 'success' %>"><%= flash.text %></div>
+      <% } %>

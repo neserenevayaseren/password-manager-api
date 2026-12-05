@@ -1,0 +1,113 @@
+<%- include('partials/header') %>
+
+<div class="page-center">
+    <h1>Восстановление доступа</h1>
+
+    <ol class="steps" aria-label="Шаги восстановления">
+        <li class="<%= step > 1 ? 'done' : 'active' %>"><span>1</span> Аккаунт</li>
+        <li class="<%= step > 2 ? 'done' : (step === 2 ? 'active' : '') %>"><span>2</span> Код</li>
+        <li class="<%= step === 3 ? 'active' : '' %>"><span>3</span> Новый пароль</li>
+    </ol>
+
+    <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+        <div class="form-errors">
+            <% errors.forEach(function (e) { %>
+                <div class="form-error"><%= e %></div>
+            <% }); %>
+        </div>
+    <% } %>
+
+    <% if (step === 1) { %>
+        <form action="/forgot" method="POST" autocomplete="off">
+            <div>
+                <label for="identifier">Логин или e-mail</label>
+                <input
+                    type="text"
+                    id="identifier"
+                    name="identifier"
+                    placeholder="Ваш логин или e-mail"
+                    maxlength="255"
+                    required
+                    autofocus
+                    autocomplete="off"
+                    value="<%= identifier %>"
+                >
+                <small class="hint">Мы отправим 6-значный код на e-mail, указанный в профиле</small>
+            </div>
+            <button type="submit" data-busy="Отправляем письмо…">Отправить код</button>
+        </form>
+    <% } else if (step === 2) { %>
+        <form action="/forgot/verify" method="POST" autocomplete="off">
+            <p class="step-note">
+                Мы отправили 6-значный код на <strong><%= maskedEmail %></strong>. Он действует 10 минут.
+            </p>
+            <% if (!mailConfigured) { %>
+                <p class="step-note step-note-warn">
+                    На сервере не настроена почта (SMTP), поэтому письмо не отправлено: код выведен в консоль сервера.
+                </p>
+            <% } %>
+            <div>
+                <label for="code">Код из письма</label>
+                <input
+                    type="text"
+                    id="code"
+                    name="code"
+                    class="code-input"
+                    inputmode="numeric"
+                    pattern="\d{6}"
+                    maxlength="6"
+                    placeholder="000000"
+                    required
+                    autofocus
+                    autocomplete="one-time-code"
+                >
+                <small class="hint">Письма нет? Проверьте папку «Спам» или отправьте код ещё раз.</small>
+            </div>
+            <button type="submit">Подтвердить код</button>
+            <div class="form-links">
+                <button type="submit" class="btn-link" formaction="/forgot/resend" formnovalidate data-busy="Отправляем…">Отправить код ещё раз</button>
+                <a href="/forgot?restart">Ввести другой логин</a>
+            </div>
+        </form>
+    <% } else { %>
+        <form action="/forgot/reset" method="POST" autocomplete="off">
+            <p class="step-note step-note-ok">Код подтверждён. Задайте новый пароль.</p>
+            <div>
+                <label for="password">Новый пароль</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="От 8 до 20 символов"
+                    minlength="8"
+                    maxlength="20"
+                    pattern="\S+"
+                    title="От 8 до 20 символов, без пробелов"
+                    required
+                    autofocus
+                    autocomplete="new-password"
+                >
+                <small class="char-counter" data-for="password">0 / 20</small>
+            </div>
+            <div>
+                <label for="password_confirm">Повторите пароль</label>
+                <input
+                    type="password"
+                    id="password_confirm"
+                    name="password_confirm"
+                    minlength="8"
+                    maxlength="20"
+                    pattern="\S+"
+                    required
+                    autocomplete="new-password"
+                >
+            </div>
+            <small class="hint">Все записи сохранятся, а текущие входы в аккаунт будут завершены.</small>
+            <button type="submit">Сохранить пароль</button>
+        </form>
+    <% } %>
+
+    <p class="auth-switch"><a href="/login">Вернуться ко входу</a></p>
+</div>
+
+<%- include('partials/footer') %>

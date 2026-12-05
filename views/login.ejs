@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+
+<div class="page-center">
+    <h1>Вход</h1>
+
+    <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+        <div class="form-errors">
+            <% errors.forEach(function (e) { %>
+                <div class="form-error"><%= e %></div>
+            <% }); %>
+        </div>
+    <% } %>
+
+    <form action="/login" method="POST" autocomplete="off">
+        <div>
+            <label for="username">Логин</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Ваш логин"
+                minlength="5"
+                maxlength="20"
+                pattern="\S+"
+                title="От 5 до 20 символов, без пробелов"
+                required
+                autocomplete="off" data-fresh
+                value="<%= typeof values !== 'undefined' && values.username ? values.username : '' %>"
+            >
+            <small class="char-counter" data-for="username">0 / 20</small>
+        </div>
+
+        <div>
+            <label for="password">Пароль</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Ваш пароль"
+                minlength="8"
+                maxlength="20"
+                pattern="\S+"
+                title="От 8 до 20 символов, без пробелов"
+                required
+                autocomplete="new-password" data-fresh
+            >
+            <small class="char-counter" data-for="password">0 / 20</small>
+        </div>
+
+        <button type="submit">Войти</button>
+    </form>
+
+    <p class="auth-switch"><a href="/forgot">Забыли пароль?</a></p>
+    <p class="auth-switch auth-switch-tight">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+</div>
+
+<%- include('partials/footer') %>
