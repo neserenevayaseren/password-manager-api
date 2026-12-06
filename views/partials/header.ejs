@@ -10,7 +10,15 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/style.css?v=8" />
+    <script>
+      /* тема применяется до отрисовки, чтобы не было вспышки светлой страницы (тот же ключ, что у React-клиента) */
+      try {
+        var th = localStorage.getItem('pm.theme');
+        if (th !== 'light' && th !== 'dark') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = th;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/style.css?v=9" />
   </head>
   <% const loggedIn = (typeof user !== 'undefined' && user && user.id); %>
   <body<%- loggedIn ? ' data-auth="1"' : '' %>>
@@ -18,21 +26,29 @@
     <% const inCatalog = p === '/' || p.startsWith('/add') || p.startsWith('/item') || p.startsWith('/categories'); %>
     <%# То же меню, что в React-клиенте (client/src/components/Layout.jsx): одинаковые пункты и вид на всех страницах %>
     <nav class="navbar">
-      <a href="/app/" class="brand">🔐 Менеджер паролей</a>
-      <a href="/app/" class="nav-link">Главная</a>
-      <a href="/app/catalog" class="nav-link<%= inCatalog ? ' active' : '' %>">Каталог</a>
-      <a href="/app/dashboard" class="nav-link<%= p.startsWith('/profile') ? ' active' : '' %>">Кабинет</a>
-      <a href="/app/about" class="nav-link">О проекте</a>
+      <a href="/app/" class="brand">🔐 <span data-i18n="home.title">Менеджер паролей</span></a>
+      <a href="/app/" class="nav-link" data-i18n="nav.home">Главная</a>
+      <a href="/app/catalog" class="nav-link<%= inCatalog ? ' active' : '' %>" data-i18n="nav.catalog">Каталог</a>
+      <a href="/app/favorites" class="nav-link" data-i18n="nav.favorites">Избранное</a>
+      <a href="/app/dashboard" class="nav-link<%= p.startsWith('/profile') ? ' active' : '' %>" data-i18n="nav.dashboard">Кабинет</a>
+      <a href="/app/about" class="nav-link" data-i18n="nav.about">О проекте</a>
       <span class="spacer"></span>
+      <%# переключатели темы и языка – как в React-клиенте; логика в /menu.js %>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Тема">🌙</button>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ru">RU</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
       <% if (loggedIn) { %>
         <span class="user-badge"><%= user.name %></span>
         <form action="/logout" method="POST" class="logout-form">
-          <button type="submit" class="btn-logout">Выйти</button>
+          <button type="submit" class="btn-logout" data-i18n="nav.logout">Выйти</button>
         </form>
       <% } else { %>
-        <a href="/login" class="nav-link<%= p.startsWith('/login') ? ' active' : '' %>">Войти</a>
+        <a href="/login" class="nav-link<%= p.startsWith('/login') ? ' active' : '' %>" data-i18n="nav.login">Войти</a>
       <% } %>
     </nav>
+    <script src="/menu.js" defer></script>
     <main>
       <% if (typeof flash !== 'undefined' && flash) { %>
         <div class="flash flash-<%= flash.type || 'success' %>"><%= flash.text %></div>

@@ -72,6 +72,7 @@ app.use('/api/v1', require('./routes/api'));
 
 // Веб-интерфейс
 app.use('/', require('./routes/spa'));         // JSON-вход для React-клиента (/web/auth/*)
+app.use('/', require('./routes/state'));       // избранное и настройки интерфейса для React-клиента (ПЗ4)
 app.use('/', require('./routes/auth'));        // вход, регистрация, выход, сброс пароля
 app.use('/', require('./routes/profile'));     // профиль: смена пароля и e-mail
 app.use('/', require('./routes/web'));         // JSON для страниц и поток обновлений (/events)

@@ -8,6 +8,8 @@ import Dashboard from './pages/Dashboard.jsx';
 import CatalogLayout from './pages/CatalogLayout.jsx';
 import CatalogList from './pages/CatalogList.jsx';
 import ItemDetail from './pages/ItemDetail.jsx';
+import Favorites from './pages/Favorites.jsx';
+import PropDrilling from './pages/PropDrilling.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 // Таблица маршрутов приложения. Все страницы вложены в Layout (меню + <Outlet />).
@@ -18,11 +20,13 @@ export default function App() {
         {/* ---------- открытые страницы ---------- */}
         <Route index element={<Home />} />                 {/* /          */}
         <Route path="about" element={<About />} />         {/* /about     */}
+        <Route path="demo" element={<PropDrilling />} />   {/* /demo      – prop drilling и Context */}
         <Route path="login" element={<Login />} />         {/* /login     */}
 
         {/* ---------- только для вошедших: PrivateRoute пускает дальше или отправляет на /login ---------- */}
         <Route element={<PrivateRoute />}>
           <Route path="dashboard" element={<Dashboard />} />   {/* /dashboard */}
+          <Route path="favorites" element={<Favorites />} />   {/* /favorites – useReducer + Context */}
 
           {/* вложенные маршруты каталога: общий заголовок + <Outlet /> */}
           <Route path="catalog" element={<CatalogLayout />}>

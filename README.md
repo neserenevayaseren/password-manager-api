@@ -66,6 +66,21 @@ Node.js / Express 5, PostgreSQL, EJS.
 
 Новые файлы сервера: `routes/spa.js` (JSON-вход: `GET /web/auth/me`, `POST /web/auth/login`, `POST /web/auth/logout`); в `server.js` добавлена раздача `client/dist` по адресу `/app`.
 
+## Управление состоянием (ПЗ4, Context API + useReducer)
+В React-клиент добавлены три независимых контекста (`client/src`):
+- `auth/AuthContext.jsx` – кто вошёл (сессия на сервере);
+- `settings/SettingsContext.jsx` – тема (светлая/тёмная) и язык (RU/EN): `localStorage` + таблица `user_settings`;
+- `favorites/FavoritesContext.jsx` + `favoritesReducer.js` – избранное на `useReducer`: добавить, убрать, переставить, очистить; хранится в таблице `favorites`, копия в `localStorage`.
+
+Страница `/app/demo` показывает prop drilling (`App → Header → Navigation → UserMenu → UserAvatar`) и его решение через Context; `/app/favorites` – избранное.
+
+Перед запуском создать новые таблицы (один из вариантов):
+- `psql -U postgres -d password_manager -f db/pz24.sql`
+- или выполнить `db/pz24.sql` в pgAdmin (скрипт можно запускать повторно).
+
+Тесты редьюсера (без React): `npm run client:test`.
+Новые эндпоинты (только для вошедшего пользователя): `GET/POST/DELETE /web/favorites[/:id]`, `PUT /web/favorites/order`, `GET/PUT /web/settings`.
+
 ## Документация
 Описание всех эндпоинтов: [API.md](API.md).
 

@@ -725,3 +725,65 @@ nav.navbar form.logout-form button.btn-logout {
     background: transparent; color: var(--accent-hover); border: 1px solid var(--accent); cursor: pointer;
 }
 nav.navbar form.logout-form button.btn-logout:hover { background: #e0d2f5; color: var(--accent-hover); }
+
+/* ==================== ПЕРЕКЛЮЧАТЕЛИ ТЕМЫ И ЯЗЫКА В МЕНЮ ==================== */
+nav.navbar .icon-btn {
+    width: 36px; height: 36px; padding: 0; border-radius: 10px; font-size: 16px; line-height: 1; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); box-shadow: none;
+}
+nav.navbar .icon-btn:hover { background: var(--bg-hover); }
+nav.navbar .lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 0 4px; }
+nav.navbar .lang-btn {
+    border: 0; border-radius: 0; background: var(--bg-card); color: var(--text-secondary); padding: 7px 10px;
+    font: inherit; font-size: 13.6px; font-weight: 600; cursor: pointer; box-shadow: none;
+}
+nav.navbar .lang-btn:hover { background: var(--bg-hover); }
+nav.navbar .lang-btn.active { background: var(--accent); color: #fff; }
+
+/* ==================== ТЁМНАЯ ТЕМА СЕРВЕРНЫХ СТРАНИЦ ==================== */
+:root[data-theme="dark"] {
+    --bg-primary: #17131f;
+    --bg-secondary: #1f192b;
+    --bg-card: #231d30;
+    --bg-hover: #322947;
+    --border: #3d3354;
+    --text-primary: #ece6f7;
+    --text-secondary: #a99cc4;
+    --accent-hover: #a58cff;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+}
+:root[data-theme="dark"] body {
+    background-image:
+        radial-gradient(circle at 15% 0%, rgba(139, 110, 245, 0.16), transparent 50%),
+        radial-gradient(circle at 85% 100%, rgba(167, 139, 250, 0.1), transparent 50%);
+}
+:root[data-theme="dark"] nav, :root[data-theme="dark"] nav.navbar { background: rgba(23, 19, 31, 0.95); box-shadow: none; }
+:root[data-theme="dark"] nav.navbar a.nav-link:hover,
+:root[data-theme="dark"] nav.navbar form.logout-form button.btn-logout:hover { background: #322947; }
+:root[data-theme="dark"] nav.navbar form.logout-form button.btn-logout { color: #b9a6ff; }
+:root[data-theme="dark"] nav.navbar .user-badge { background: var(--bg-card); }
+:root[data-theme="dark"] form input,
+:root[data-theme="dark"] form select,
+:root[data-theme="dark"] form textarea,
+:root[data-theme="dark"] .toolbar input,
+:root[data-theme="dark"] .toolbar select { background: #1c1727; color: var(--text-primary); }
+:root[data-theme="dark"] .badge,
+:root[data-theme="dark"] .action-link,
+:root[data-theme="dark"] .btn-edit,
+:root[data-theme="dark"] .btn-secondary,
+:root[data-theme="dark"] .btn-generate,
+:root[data-theme="dark"] .modal-btn-cancel,
+:root[data-theme="dark"] form .pw-toggle:hover { color: #b9a6ff; }
+:root[data-theme="dark"] .flash-success { color: #7fd6a6; }
+:root[data-theme="dark"] .flash-info { color: #b9a6ff; }
+:root[data-theme="dark"] .flash-danger,
+:root[data-theme="dark"] .live-danger { color: #ff8aa3; }
+:root[data-theme="dark"] .live-warning { color: #f0c36d; }
+:root[data-theme="dark"] .modal { background: var(--bg-card); color: var(--text-primary); }
+:root[data-theme="dark"] a { color: #b9a6ff; }
+:root[data-theme="dark"] nav.navbar a.brand { color: var(--text-primary); }
+:root[data-theme="dark"] nav.navbar a.nav-link { color: var(--text-secondary); }
+:root[data-theme="dark"] nav.navbar a.nav-link.active { color: #fff; }
+:root[data-theme="dark"] .live-banner { background: var(--bg-card); }
+:root[data-theme="dark"] .pw-input-wrap, :root[data-theme="dark"] .generator-box { background: rgba(35, 29, 48, 0.6); }

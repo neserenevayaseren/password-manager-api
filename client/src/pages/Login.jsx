@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { useSettings } from '../settings/SettingsContext.jsx';
 
 export default function Login() {
   const { login, isAuth } = useAuth();
+  const { t } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -36,19 +38,17 @@ export default function Login() {
 
   return (
     <section className="card narrow">
-      <h1>Вход</h1>
-      {location.state?.from && (
-        <p className="notice">Эта страница доступна только после входа.</p>
-      )}
+      <h1>{t('login.title')}</h1>
+      {location.state?.from && <p className="notice">{t('login.notice')}</p>}
 
       <form onSubmit={handleSubmit} noValidate>
         <label>
-          Логин
+          {t('login.username')}
           <input value={username} onChange={e => setUsername(e.target.value)}
                  autoComplete="username" autoFocus required />
         </label>
         <label>
-          Пароль
+          {t('login.password')}
           <input type="password" value={password} onChange={e => setPassword(e.target.value)}
                  autoComplete="current-password" required />
         </label>
@@ -56,13 +56,13 @@ export default function Login() {
         {error && <p className="error" role="alert">{error}</p>}
 
         <button type="submit" className="btn" disabled={submitting}>
-          {submitting ? 'Вход…' : 'Войти'}
+          {submitting ? t('login.submitting') : t('login.submit')}
         </button>
       </form>
 
       {/* регистрация осталась на серверной странице: после неё сессия общая, и клиент увидит вход */}
       <p className="muted">
-        Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+        {t('login.noAccount')} <a href="/register">{t('login.register')}</a>
       </p>
     </section>
   );

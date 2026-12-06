@@ -1,37 +1,40 @@
-// Таблица маршрутов показана прямо на странице, чтобы при защите было что открыть
+import { Link } from 'react-router-dom';
+import { useSettings } from '../settings/SettingsContext.jsx';
+
+// [адрес, ключ перевода страницы, закрыта ли страница входом]
 const ROUTES = [
-  ['/', 'Главная', 'открытая'],
-  ['/catalog', 'Каталог: список записей пользователя', 'только после входа'],
-  ['/catalog/:id', 'Детальная страница записи (useParams)', 'только после входа'],
-  ['/dashboard', 'Личный кабинет со сводкой', 'только после входа'],
-  ['/about', 'О проекте', 'открытая'],
-  ['/login', 'Вход', 'открытая'],
-  ['*', 'Страница 404', 'открытая'],
+  ['/', 'about.r.home', false],
+  ['/catalog', 'about.r.catalog', true],
+  ['/catalog/:id', 'about.r.detail', true],
+  ['/favorites', 'about.r.favorites', true],
+  ['/dashboard', 'about.r.dashboard', true],
+  ['/about', 'about.r.about', false],
+  ['/demo', 'about.r.demo', false],
+  ['/login', 'about.r.login', false],
+  ['*', 'about.r.nf', false],
 ];
 
 export default function About() {
+  const { t } = useSettings();
+
   return (
     <section className="card">
-      <h1>О проекте</h1>
-      <p>
-        Практическое занятие №3: маршрутизация в React на основе библиотеки React Router v6. Клиент работает
-        с тем же сервером Express и той же базой PostgreSQL, что и прежний веб-интерфейс на EJS: вход
-        выполняется по логину и паролю из таблицы <code>users</code>, а каталог показывает записи
-        <code> password_items</code> вошедшего пользователя.
-      </p>
+      <h1>{t('about.title')}</h1>
+      <p>{t('about.text')}</p>
+      <p><Link to="/demo">{t('about.demoLink')}</Link></p>
 
-      <h2>Маршруты приложения</h2>
+      <h2>{t('about.routes')}</h2>
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Адрес</th><th>Страница</th><th>Доступ</th></tr>
+            <tr><th>{t('about.colPath')}</th><th>{t('about.colPage')}</th><th>{t('about.colAccess')}</th></tr>
           </thead>
           <tbody>
-            {ROUTES.map(([path, title, access]) => (
+            {ROUTES.map(([path, titleKey, isPrivate]) => (
               <tr key={path}>
                 <td><code>{path}</code></td>
-                <td>{title}</td>
-                <td>{access}</td>
+                <td>{t(titleKey)}</td>
+                <td>{isPrivate ? t('about.private') : t('about.public')}</td>
               </tr>
             ))}
           </tbody>
