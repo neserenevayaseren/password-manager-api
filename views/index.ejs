@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+
+<h1>Личный кабинет</h1>
+
+<p class="cabinet-hello">Здравствуйте, <strong><%= user.name %></strong>!</p>
+
+<div class="cabinet-actions">
+    <a href="/add" class="cabinet-btn cabinet-btn-primary">+ Добавить запись</a>
+    <a href="/profile" class="cabinet-btn cabinet-btn-outline">Профиль и пароль</a>
+</div>
+
+<div id="cabinet-dynamic">
+    <%- include('partials/cabinet-body') %>
+</div>
+
+<%- include('partials/footer') %>

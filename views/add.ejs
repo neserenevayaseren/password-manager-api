@@ -1,0 +1,119 @@
+<%- include('partials/header') %>
+
+<div class="page-center">
+    <h1>Добавить новый пароль</h1>
+
+    <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+        <div class="form-errors">
+            <% errors.forEach(function (e) { %>
+                <div class="form-error"><%= e %></div>
+            <% }); %>
+        </div>
+    <% } %>
+
+    <form action="/add" method="POST" id="add-form">
+        <div>
+            <label for="title">Название</label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Например, Gmail"
+                minlength="1"
+                maxlength="100"
+                required
+                value="<%= typeof values !== 'undefined' && values.title ? values.title : '' %>"
+            >
+            <small class="char-counter" data-for="title">0 / 100</small>
+        </div>
+
+        <div>
+            <label for="username">Логин</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="user@example.com"
+                minlength="1"
+                maxlength="100"
+                required
+                value="<%= typeof values !== 'undefined' && values.username ? values.username : '' %>"
+            >
+            <small class="char-counter" data-for="username">0 / 100</small>
+        </div>
+
+        <div>
+            <label for="category_id">Категория</label>
+            <select id="category_id" name="category_id">
+                <option value="">Без категории</option>
+                <% (typeof categories !== 'undefined' ? categories : []).forEach(function (c) { %>
+                    <option value="<%= c.id %>"
+                        <%= typeof values !== 'undefined' && String(values.category_id) === String(c.id) ? 'selected' : '' %>>
+                        <%= c.name %>
+                    </option>
+                <% }); %>
+            </select>
+            <small class="hint"><button type="button" class="btn-link" data-draft-submit="/add/draft">Добавить или удалить категорию</button></small>
+        </div>
+
+        <div>
+            <label for="password">Пароль</label>
+            <div class="password-row">
+                <input
+                    type="text"
+                    id="password"
+                    name="password"
+                    placeholder="Оставьте пустым для авто-генерации"
+                    maxlength="128"
+                    autocomplete="off"
+                    value="<%= typeof values !== 'undefined' && values.password ? values.password : '' %>"
+                >
+                <button type="button" id="generate-btn" class="btn-generate" title="Сгенерировать пароль">🎲</button>
+                <button type="button" id="copy-btn" class="btn-generate" title="Скопировать пароль">📋</button>
+            </div>
+            <small class="char-counter" data-for="password">0 / 128</small>
+
+            <div class="strength" id="strength" hidden>
+                <div class="strength-bar"><span id="strength-fill"></span></div>
+                <span class="strength-label" id="strength-label"></span>
+            </div>
+            <small class="hint">Надёжность – только подсказка: пароль сохранится в любом случае.</small>
+
+            <%- include('partials/generator-options') %>
+        </div>
+
+        <div>
+            <label for="url">Ссылка (необязательно)</label>
+            <input
+                type="text"
+                id="url"
+                name="url"
+                placeholder="https://example.com"
+                maxlength="255"
+                autocomplete="off"
+                value="<%= typeof values !== 'undefined' && values.url ? values.url : '' %>"
+            >
+            <small class="char-counter" data-for="url">0 / 255</small>
+        </div>
+
+        <div>
+            <label for="notes">Заметки (необязательно)</label>
+            <textarea
+                id="notes"
+                name="notes"
+                rows="3"
+                maxlength="1000"
+                autocomplete="off"
+                placeholder="Хранятся в зашифрованном виде"
+            ><%= typeof values !== 'undefined' && values.notes ? values.notes : '' %></textarea>
+            <small class="char-counter" data-for="notes">0 / 1000</small>
+        </div>
+
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <br>
+    <a href="/catalog" class="back-link">Вернуться в каталог</a>
+</div>
+
+<%- include('partials/footer') %>

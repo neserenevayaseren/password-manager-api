@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+
+<div class="page-center">
+    <h1>Категории</h1>
+
+    <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+        <div class="form-errors">
+            <% errors.forEach(function (e) { %>
+                <div class="form-error"><%= e %></div>
+            <% }); %>
+        </div>
+    <% } %>
+
+    <form action="/categories/add" method="POST" id="category-form">
+        <div>
+            <label for="name">Новая категория</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Например, Соцсети"
+                minlength="1"
+                maxlength="50"
+                required
+                autocomplete="off"
+                value="<%= typeof values !== 'undefined' && values.name ? values.name : '' %>"
+            >
+            <small class="char-counter" data-for="name">0 / 50</small>
+            <small class="field-error" id="name-duplicate" hidden>Категория с таким названием уже существует</small>
+        </div>
+
+        <button type="submit" id="category-submit">Сохранить категорию</button>
+    </form>
+
+    <div class="cat-list">
+        <h2>Существующие категории</h2>
+        <% if (typeof categories === 'undefined' || categories.length === 0) { %>
+            <p class="hint">Категорий пока нет.</p>
+        <% } else { %>
+            <% categories.forEach(function (c) { %>
+                <div class="cat-item">
+                    <div class="cat-main">
+                        <div>
+                            <span class="cat-name"><%= c.name %></span>
+                            <span class="cat-count">записей: <%= c.items_count %></span>
+                        </div>
+                        <details class="cat-rename">
+                            <summary>Переименовать</summary>
+                            <form action="/categories/<%= c.id %>/rename" method="POST" class="rename-form" autocomplete="off">
+                                <input type="text" name="name" value="<%= c.name %>" maxlength="50" required aria-label="Новое название категории">
+                                <button type="submit">Сохранить</button>
+                            </form>
+                        </details>
+                    </div>
+                    <% if (c.items_count > 0) { %>
+                        <span class="cat-lock" title="Удалить можно только категорию без записей">есть записи</span>
+                    <% } else { %>
+                        <form action="/categories/<%= c.id %>/delete" method="POST" class="inline-form"
+                              data-confirm-title="Удалить категорию?"
+                              data-confirm-ok="Удалить"
+                              data-confirm="Категория «<%= c.name %>» будет удалена.">
+                            <button type="submit" class="btn-danger-sm">Удалить</button>
+                        </form>
+                    <% } %>
+                </div>
+            <% }); %>
+        <% } %>
+    </div>
+
+    <br>
+    <a href="<%= backUrl %>" class="back-link"><%= backText %></a>
+</div>
+
+<!-- Названия существующих категорий для мгновенной проверки на дубль (< экранируем) -->
+<script id="category-names" type="application/json"><%- JSON.stringify((typeof categories !== 'undefined' ? categories : []).map(function (c) { return c.name; })).replace(/</g, '\\u003c') %></script>
+
+<%- include('partials/confirm-modal') %>
+
+<%- include('partials/footer') %>

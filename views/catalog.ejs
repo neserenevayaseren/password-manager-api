@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+    <h1>Каталог паролей</h1>
+    <a href="/add" class="btn-add"><span class="btn-add-icon">+</span>Добавить запись</a>
+</div>
+
+<div class="toolbar">
+    <input type="search" id="search" placeholder="Поиск по началу названия" maxlength="100" autocomplete="off">
+
+    <select id="category-filter" aria-label="Фильтр по категории">
+        <option value="">Все категории</option>
+        <option value="none">Без категории</option>
+        <% categories.forEach(function (c) { %>
+            <option value="<%= c.id %>"><%= c.name %></option>
+        <% }); %>
+    </select>
+
+    <select id="sort" aria-label="Сортировка">
+        <option value="new">Сначала новые</option>
+        <option value="title_asc">Название: А → Я</option>
+        <option value="title_desc">Название: Я → А</option>
+    </select>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Название</th>
+                <th>Логин</th>
+                <th>Категория</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody id="items-body">
+            <tr><td colspan="5" class="empty-row">Загрузка…</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="list-footer">
+    <span class="list-count" id="list-count"></span>
+    <div class="list-buttons">
+        <button type="button" class="btn-secondary" id="load-more" hidden>Загрузить ещё</button>
+        <button type="button" class="btn-secondary" id="collapse" hidden>Свернуть</button>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

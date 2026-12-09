@@ -1,0 +1,54 @@
+# Запуск всего стека одной командой: docker compose up --build
+# Приложение: http://localhost:3000
+# Настройки (пароль БД, SMTP и т. д.) подставляются из файла .env рядом с этим файлом (см. .env.example)
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: password_manager
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-root}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # схема создаётся автоматически при первом запуске (пока том pgdata пустой)
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d password_manager"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: password_manager
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-env}
+      API_TOKEN: ${API_TOKEN:-dev-secret-token}
+      # Мастер-ключ: если не задан, создаётся в томе keys (и сохраняется между запусками)
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      BASE_URL: ${BASE_URL:-http://localhost:3000}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - keys:/app/.keys
+
+volumes:
+  pgdata:
+  keys:

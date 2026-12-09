@@ -1,0 +1,95 @@
+<%
+    const fmtDate = function (d) {
+        return new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+    const weakWord = plural(audit.weak.length, ['слабый пароль', 'слабых пароля', 'слабых паролей']);
+    const reusedWord = plural(audit.reused.length, ['запись', 'записи', 'записей']);
+%>
+<div class="stat-grid" id="stat-grid">
+    <div class="stat-card">
+        <div class="stat-number"><%= stats.items %></div>
+        <div class="stat-label"><%= labels.items %></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number"><%= stats.categories %></div>
+        <div class="stat-label"><%= labels.categories %></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number"><%= stats.empty_categories %></div>
+        <div class="stat-label"><%= labels.empty_categories %></div>
+    </div>
+</div>
+
+<% if (stats.items === 0) { %>
+    <p class="cabinet-hint">
+        У вас пока нет записей. Нажмите «Добавить запись», чтобы сохранить первый пароль, а все записи будут доступны в <a href="/catalog">каталоге</a>.
+    </p>
+<% } %>
+
+<div class="cabinet-grid">
+    <section class="cab-card">
+        <h2>Последние записи</h2>
+        <% if (recent.length === 0) { %>
+            <p class="cab-empty">Здесь появятся три последние добавленные записи.</p>
+        <% } else { %>
+            <ul class="recent-list">
+                <% recent.forEach(function (r) { %>
+                    <li>
+                        <div class="recent-main">
+                            <a class="recent-title" href="/item/<%= r.id %>"><%= r.title %></a>
+                            <span class="recent-sub"><%= r.username %></span>
+                        </div>
+                        <div class="recent-side">
+                            <% if (r.category_name) { %><span class="chip"><%= r.category_name %></span><% } %>
+                            <span class="recent-date"><%= fmtDate(r.created_at) %></span>
+                        </div>
+                    </li>
+                <% }); %>
+            </ul>
+            <a class="cab-link" href="/catalog">Все записи →</a>
+        <% } %>
+    </section>
+
+    <section class="cab-card">
+        <h2>Проверка паролей</h2>
+        <% if (audit.total === 0) { %>
+            <p class="cab-empty">Добавьте записи, и здесь появится проверка их надёжности.</p>
+        <% } else if (audit.ok) { %>
+            <p class="audit-ok">✓ Все пароли надёжные и не повторяются (проверено записей: <%= audit.total %>).</p>
+        <% } else { %>
+            <% if (audit.weak.length > 0) { %>
+                <div class="audit-block audit-warn">
+                    <div class="audit-head">⚠ <%= audit.weak.length %> <%= weakWord %></div>
+                    <ul>
+                        <% audit.weak.slice(0, 5).forEach(function (w) { %>
+                            <li><a href="/item/<%= w.id %>"><%= w.title %></a> <span class="audit-note"><%= w.label %></span></li>
+                        <% }); %>
+                    </ul>
+                    <% if (audit.weak.length > 5) { %><div class="audit-more">и ещё <%= audit.weak.length - 5 %></div><% } %>
+                </div>
+            <% } %>
+            <% if (audit.reused.length > 0) { %>
+                <div class="audit-block audit-warn">
+                    <div class="audit-head">⚠ Повторяющиеся пароли: <%= audit.reused.length %> <%= reusedWord %></div>
+                    <ul>
+                        <% audit.reused.slice(0, 5).forEach(function (w) { %>
+                            <li><a href="/item/<%= w.id %>"><%= w.title %></a></li>
+                        <% }); %>
+                    </ul>
+                    <% if (audit.reused.length > 5) { %><div class="audit-more">и ещё <%= audit.reused.length - 5 %></div><% } %>
+                </div>
+            <% } %>
+            <p class="audit-tip">Замените такие пароли: откройте запись и сгенерируйте новый.</p>
+        <% } %>
+    </section>
+</div>
+
+<section class="cab-card cab-account">
+    <h2>Аккаунт</h2>
+    <% if (account && account.email) { %>
+        <p class="audit-ok">✓ E-mail для восстановления привязан: <strong><%= account.email %></strong></p>
+    <% } else { %>
+        <p class="audit-bad">⚠ E-mail не привязан: если забудете пароль, восстановить доступ будет нельзя.
+            <a href="/profile">Привязать e-mail →</a></p>
+    <% } %>
+</section>

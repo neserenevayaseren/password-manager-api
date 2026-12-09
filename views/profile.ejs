@@ -1,0 +1,108 @@
+<%- include('partials/header') %>
+
+<div class="profile-page">
+    <div class="profile-head">
+        <div class="avatar" aria-hidden="true"><%= profile.username.charAt(0).toUpperCase() %></div>
+        <div class="profile-who">
+            <h1><%= profile.username %></h1>
+            <% if (profile.email) { %>
+                <span class="status status-ok">✓ <%= profile.email %></span>
+            <% } else { %>
+                <span class="status status-warn">⚠ E-mail не привязан: без него пароль не восстановить</span>
+            <% } %>
+        </div>
+    </div>
+
+    <div class="profile-list">
+        <details class="pcard" name="profile-section" <%= section === 'password' ? 'open' : '' %>>
+            <summary>
+                <span class="pcard-icon">🔑</span>
+                <span class="pcard-title">Сменить пароль</span>
+                <span class="pcard-hint">пароль для входа</span>
+            </summary>
+            <div class="pcard-body">
+                <% if (typeof errors !== 'undefined' && errors.length > 0 && section === 'password') { %>
+                    <div class="pcard-errors"><% errors.forEach(function (e) { %><div><%= e %></div><% }); %></div>
+                <% } %>
+                <form action="/profile/password" method="POST" autocomplete="off">
+                    <div>
+                        <label for="current_password">Текущий пароль</label>
+                        <input type="password" id="current_password" name="current_password" maxlength="200" required autocomplete="current-password">
+                    </div>
+                    <div class="pform-row">
+                        <div>
+                            <label for="new_password">Новый пароль</label>
+                            <input type="password" id="new_password" name="new_password" minlength="8" maxlength="20" pattern="\S+"
+                                   title="От 8 до 20 символов, без пробелов" required autocomplete="new-password" placeholder="8–20 символов">
+                        </div>
+                        <div>
+                            <label for="new_password_confirm">Повторите</label>
+                            <input type="password" id="new_password_confirm" name="new_password_confirm" minlength="8" maxlength="20" pattern="\S+"
+                                   required autocomplete="new-password" placeholder="ещё раз">
+                        </div>
+                    </div>
+                    <div class="pform-foot">
+                        <span class="hint">Другие входы в аккаунт завершатся</span>
+                        <button type="submit">Сменить</button>
+                    </div>
+                </form>
+            </div>
+        </details>
+
+        <details class="pcard" name="profile-section" <%= section === 'email' ? 'open' : '' %>>
+            <summary>
+                <span class="pcard-icon">✉️</span>
+                <span class="pcard-title"><%= profile.email ? 'Изменить e-mail' : 'Привязать e-mail' %></span>
+                <span class="pcard-hint"><%= profile.email ? profile.email : 'не привязан' %></span>
+            </summary>
+            <div class="pcard-body">
+                <% if (typeof errors !== 'undefined' && errors.length > 0 && section === 'email') { %>
+                    <div class="pcard-errors"><% errors.forEach(function (e) { %><div><%= e %></div><% }); %></div>
+                <% } %>
+                <form action="/profile/email" method="POST" autocomplete="off">
+                    <div>
+                        <label for="email">E-mail для восстановления</label>
+                        <input type="email" id="email" name="email" maxlength="255" required autocomplete="off"
+                               value="<%= typeof emailValue !== 'undefined' ? emailValue : (profile.email || '') %>" placeholder="name@example.com">
+                    </div>
+                    <div class="pform-foot">
+                        <span class="hint">На этот адрес придёт код восстановления</span>
+                        <button type="submit">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </details>
+
+        <details class="pcard pcard-danger" name="profile-section" <%= section === 'delete' ? 'open' : '' %>>
+            <summary>
+                <span class="pcard-icon">🗑️</span>
+                <span class="pcard-title">Удалить аккаунт</span>
+                <span class="pcard-hint">безвозвратно</span>
+            </summary>
+            <div class="pcard-body">
+                <% if (typeof errors !== 'undefined' && errors.length > 0 && section === 'delete') { %>
+                    <div class="pcard-errors"><% errors.forEach(function (e) { %><div><%= e %></div><% }); %></div>
+                <% } %>
+                <form action="/profile/delete" method="POST" autocomplete="off"
+                      data-confirm-title="Удалить аккаунт?"
+                      data-confirm-ok="Удалить навсегда"
+                      data-confirm="Аккаунт, все ваши записи и категории будут удалены безвозвратно. Восстановить их будет нельзя.">
+                    <div>
+                        <label for="delete_current_password">Текущий пароль</label>
+                        <input type="password" id="delete_current_password" name="current_password" maxlength="200" required autocomplete="current-password">
+                    </div>
+                    <div class="pform-foot">
+                        <span class="hint">Записи удаляются вместе с ключом шифрования</span>
+                        <button type="submit" class="btn-danger-block">Удалить</button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    </div>
+
+    <a href="/" class="back-link">В личный кабинет</a>
+</div>
+
+<%- include('partials/confirm-modal') %>
+
+<%- include('partials/footer') %>

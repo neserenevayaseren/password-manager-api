@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Менеджер паролей</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css?v=13" />
+  </head>
+  <% const loggedIn = (typeof user !== 'undefined' && user && user.id); %>
+  <body<%- loggedIn ? ' data-auth="1"' : '' %>>
+    <nav>
+      <% if (loggedIn) { %>
+        <% const path = (typeof currentPath !== 'undefined' ? currentPath : ''); %>
+        <a href="/"<%- (path === '/' || path.startsWith('/profile')) ? ' class="active"' : '' %>>Личный кабинет</a>
+        <a href="/catalog"<%- (path.startsWith('/catalog') || path.startsWith('/item') || path === '/add' || path.startsWith('/categories')) ? ' class="active"' : '' %>>Каталог</a>
+        <span class="user-badge"><%= user.name %></span>
+        <form action="/logout" method="POST" class="logout-form">
+          <button type="submit" class="btn-logout">Выйти</button>
+        </form>
+      <% } else { %>
+        <span class="brand">🔐 Менеджер паролей</span>
+      <% } %>
+    </nav>
+    <main>
+      <% if (typeof flash !== 'undefined' && flash) { %>
+        <div class="flash flash-<%= flash.type || 'success' %>"><%= flash.text %></div>
+      <% } %>
